@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Canteen IoT — Full 3D Overview</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;600;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Exo 2', sans-serif; background: #0a0e1a; overflow: hidden; color: #e0eaff; }
+        #container { width: 100vw; height: 100vh; position: relative; }
+
+        #topbar {
+            position: absolute; top: 0; left: 0; right: 0;
+            padding: 14px 24px;
+            display: flex; align-items: center; justify-content: space-between;
+            background: linear-gradient(180deg, rgba(5,8,20,0.95) 0%, rgba(5,8,20,0) 100%);
+            z-index: 200; pointer-events: none;
+        }
+        #topbar h1 { font-size: 20px; font-weight: 800; letter-spacing: 2px; color: #fff; text-transform: uppercase; }
+        #topbar h1 span { color: #00e5a0; }
+        #topbar .subtitle { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: #64748b; letter-spacing: 1px; margin-top: 2px; }
+        .status-pill { font-family: 'Share Tech Mono', monospace; font-size: 11px; padding: 5px 12px; border-radius: 20px; pointer-events: all; }
+        .status-ok { background: rgba(0,229,160,0.15); border: 1px solid #00e5a0; color: #00e5a0; animation: blink-border 2s infinite; }
+        @keyframes blink-border { 0%,100%{box-shadow:0 0 0 0 rgba(0,229,160,0.3)} 50%{box-shadow:0 0 8px 2px rgba(0,229,160,0.3)} }
+
+        #sidepanel {
+            position: absolute; top: 70px; left: 18px; width: 260px;
+            max-height: calc(100vh - 160px);
+            background: rgba(8,12,28,0.92); border: 1px solid rgba(0,229,160,0.2);
+            border-radius: 12px; padding: 12px 14px; z-index: 100; backdrop-filter: blur(10px);
+            overflow-y: auto; overflow-x: hidden;
+            scrollbar-width: thin; scrollbar-color: rgba(0,229,160,0.3) transparent;
+        }
+        #sidepanel::-webkit-scrollbar { width: 4px; }
+        #sidepanel::-webkit-scrollbar-track { background: transparent; }
+        #sidepanel::-webkit-scrollbar-thumb { background: rgba(0,229,160,0.3); border-radius: 4px; }
+        .panel-section { margin-bottom: 10px; }
+        .panel-title {
+            font-family: 'Share Tech Mono', monospace; font-size: 9px;
+            letter-spacing: 2px; color: #00e5a0; text-transform: uppercase;
+            margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(0,229,160,0.15);
+        }
+        .panel-title.orange { color: #ff9d00; border-bottom-color: rgba(255,157,0,0.15); }
+        .panel-title.blue { color: #4d9fff; border-bottom-color: rgba(77,159,255,0.15); }
+        .panel-title.yellow { color: #fbbf24; border-bottom-color: rgba(251,191,36,0.15); }
+        .sensor-row { display: flex; align-items: flex-start; gap: 7px; padding: 3px 0; font-size: 11px; color: #94a3b8; }
+        .sensor-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; animation: pulse 2s infinite; }
+        .sensor-row strong { color: #e2e8f0; font-weight: 600; font-size: 10.5px; }
+        .sensor-row .loc { font-size: 9px; color: #475569; font-style: italic; }
+        @keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 0 0 currentColor} 50%{opacity:0.7;box-shadow:0 0 6px 2px currentColor} }
+
+        #controls {
+            position: absolute; bottom: 18px; left: 18px;
+            display: flex; flex-direction: column; gap: 6px; z-index: 100;
+        }
+        #controls-row {
+            display: flex; gap: 6px; flex-wrap: nowrap;
+        }
+        .ctrl-btn {
+            font-family: 'Share Tech Mono', monospace; font-size: 11px;
+            padding: 7px 14px; background: rgba(15,20,40,0.9);
+            border: 1px solid rgba(0,229,160,0.25); color: #94a3b8;
+            border-radius: 6px; cursor: pointer; transition: all 0.2s; letter-spacing: 0.5px;
+        }
+        .ctrl-btn:hover { background: rgba(0,229,160,0.1); border-color: #00e5a0; color: #e0f2fe; }
+        .ctrl-btn.active { background: rgba(0,229,160,0.18); border-color: #00e5a0; color: #00e5a0; }
+
+        #legend {
+            position: absolute; bottom: 18px; right: 18px;
+            background: rgba(8,12,28,0.92); border: 1px solid rgba(0,229,160,0.2);
+            border-radius: 12px; padding: 14px 18px; z-index: 100; backdrop-filter: blur(10px);
+        }
+        .legend-title { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: #00e5a0; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+        .legend-item { display: flex; align-items: center; gap: 9px; font-size: 12px; color: #94a3b8; padding: 3px 0; }
+        .leg-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+        #dataflow {
+            position: absolute; top: 70px; right: 18px;
+            background: rgba(8,12,28,0.92); border: 1px solid rgba(0,229,160,0.2);
+            border-radius: 12px; padding: 14px 16px; z-index: 100; backdrop-filter: blur(10px); width: 220px;
+        }
+        .flow-step { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 11px; }
+        .flow-step:last-child { border-bottom: none; }
+        .flow-num { font-family: 'Share Tech Mono', monospace; color: #00e5a0; font-size: 11px; min-width: 18px; }
+        .flow-text { color: #94a3b8; line-height: 1.4; }
+        .flow-text strong { color: #e2e8f0; display: block; font-size: 11px; }
+
+        #hint { position: absolute; bottom: 70px; right: 18px; font-family: 'Share Tech Mono', monospace; font-size: 10px; color: #334155; text-align: right; z-index: 100; }
+
+        /* ── Alert System ── */
+        #alert-stack {
+            position: absolute; top: 72px; left: 50%; transform: translateX(-50%);
+            display: flex; flex-direction: column; gap: 6px; z-index: 300;
+            align-items: center; pointer-events: none;
+        }
+        .alert-card {
+            font-family: 'Share Tech Mono', monospace; font-size: 11px;
+            padding: 7px 18px; border-radius: 20px;
+            display: none; animation: fadein 0.3s;
+            white-space: nowrap;
+        }
+        .alert-card.red   { background: rgba(255,77,110,0.18); border: 1px solid #ff4d6e; color: #ff4d6e; }
+        .alert-card.amber { background: rgba(255,157,0,0.18);  border: 1px solid #ff9d00; color: #ff9d00; }
+        .alert-card.blue  { background: rgba(77,159,255,0.18); border: 1px solid #4d9fff; color: #4d9fff; }
+        @keyframes fadein { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+    </style>
+</head>
+<body>
+<div id="container"></div>
+
+<div id="topbar">
+    <div>
+        <h1>Smart <span>Canteen</span> IoT System</h1>
+        <div class="subtitle">NODE1 (FRIDGE) · NODE2 (HANDWASH) · NODE3 (PPE CAM) · ESP32 × 3 · THINGSPEAK CLOUD</div>
+    </div>
+    <div class="status-pill status-ok">● ALL NODES ONLINE</div>
+</div>
+
+<div id="sidepanel">
+    <div class="panel-section">
+        <div class="panel-title">NODE 1 — Refrigerator (ESP32)</div>
+        <div class="sensor-row">
+            <div class="sensor-dot" style="background:#00e5a0;color:#00e5a0"></div>
+            <div><strong>DHT11</strong> <span class="loc">— Rear wall, mid-shelf</span><br>Temperature + Humidity</div>
+        </div>
+        <div class="sensor-row">
+            <div class="sensor-dot" style="background:#38bdf8;color:#38bdf8"></div>
+            <div><strong>MQ-135</strong> <span class="loc">— Rear wall, upper</span><br>Air quality / CO₂</div>
+        </div>
+        <div class="sensor-row">
+            <div class="sensor-dot" style="background:#a78bfa;color:#a78bfa"></div>
+            <div><strong>MQ-136</strong> <span class="loc">— Rear wall, mid</span><br>H₂S (spoilage gas)</div>
+        </div>
+        <div class="sensor-row">
+            <div class="sensor-dot" style="background:#f472b6;color:#f472b6"></div>
+            <div><strong>MQ-137</strong> <span class="loc">— Rear wall, lower</span><br>NH₃ (ammonia)</div>
+        </div>
+    </div>
+    <div class="panel-section">
+        <div class="panel-title orange">NODE 2 — Hand Wash (ESP32)</div>
+        <div class="sensor-row">
+            <div class="sensor-dot" style="background:#ff9d00;color:#ff9d00"></div>
+            <div><strong>HC-SR501</strong> <span class="loc">— 1.2m above sink</span><br>PIR motion / presence</div>
+        </div>
+        <div class="sensor-row">
+            <div class="sensor-dot" style="background:#ff4d6e;color:#ff4d6e"></div>
+            <div><strong>Alert</strong> <span class="loc">— &lt;15 s wash</span><br>Hygiene violation flag</div>
+        </div>
+    </div>
+    <div class="panel-section">
+        <div class="panel-title blue">NODE 3 — PPE Camera (ESP32-CAM)</div>
+        <div class="sensor-row">
+            <div class="sensor-dot" style="background:#4d9fff;color:#4d9fff"></div>
+            <div><strong>OV2640 Camera</strong> <span class="loc">— Entry, 2.0m high</span><br>Face + hand detection</div>
+        </div>
+        <div class="sensor-row">
+            <div class="sensor-dot" style="background:#22d3ee;color:#22d3ee"></div>
+            <div><strong>PPE Check</strong> <span class="loc">— CV inference</span><br>Mask / gloves / apron</div>
+        </div>
+    </div>
+    <div class="panel-section">
+        <div class="panel-title yellow">Cloud Dashboard</div>
+        <div class="sensor-row">
+            <div class="sensor-dot" style="background:#fbbf24;color:#fbbf24"></div>
+            <div><strong>ThingSpeak</strong><br>Live data + alerts</div>
+        </div>
+    </div>
+</div>
+
+<div id="dataflow">
+    <div class="legend-title">Data Flow</div>
+    <div class="flow-step"><span class="flow-num">①</span><div class="flow-text"><strong>Sensors → ESP32</strong>5 s polling cycle</div></div>
+    <div class="flow-step"><span class="flow-num">②</span><div class="flow-text"><strong>ESP32 → WiFi</strong>HTTP GET / POST</div></div>
+    <div class="flow-step"><span class="flow-num">③</span><div class="flow-text"><strong>ThingSpeak API</strong>Channel per node</div></div>
+    <div class="flow-step"><span class="flow-num">④</span><div class="flow-text"><strong>Wash Timer</strong>If &lt;15 s → Alert!</div></div>
+    <div class="flow-step"><span class="flow-num">⑤</span><div class="flow-text"><strong>PPE Snapshot</strong>Image + CV result</div></div>
+    <div class="flow-step"><span class="flow-num">⑥</span><div class="flow-text"><strong>Dashboard</strong>Live metrics + alerts</div></div>
+</div>
+
+<div id="controls">
+    <div id="controls-row">
+        <button class="ctrl-btn" onclick="setView('overview')">⊞ Overview</button>
+        <button class="ctrl-btn" onclick="setView('fridge')">🧊 Fridge</button>
+        <button class="ctrl-btn" onclick="setView('handwash')">🚿 Handwash</button>
+        <button class="ctrl-btn" onclick="setView('camera')">📷 PPE Cam</button>
+        <button class="ctrl-btn" onclick="setView('top')">▲ Top</button>
+    </div>
+    <div id="controls-row">
+        <button class="ctrl-btn" id="rotBtn" onclick="toggleRotate()">▶ Auto Rotate</button>
+        <button class="ctrl-btn" id="sensorBtn" onclick="toggleSensors()">👁 Sensors</button>
+        <button class="ctrl-btn" id="flowBtn" onclick="toggleDataFlow()">〜 Data Flow</button>
+        <button class="ctrl-btn" id="xrayBtn" onclick="toggleXray()">🔬 X-Ray Fridge</button>
+    </div>
+</div>
+
+<div id="legend">
+    <div class="legend-title">Sensor Legend</div>
+    <div class="legend-item"><div class="leg-dot" style="background:#00e5a0"></div>DHT11 — Temp/Humidity</div>
+    <div class="legend-item"><div class="leg-dot" style="background:#38bdf8"></div>MQ-135 — Air Quality</div>
+    <div class="legend-item"><div class="leg-dot" style="background:#a78bfa"></div>MQ-136 — H₂S Gas</div>
+    <div class="legend-item"><div class="leg-dot" style="background:#f472b6"></div>MQ-137 — NH₃ Gas</div>
+    <div class="legend-item"><div class="leg-dot" style="background:#ff9d00"></div>HC-SR501 — PIR Motion</div>
+    <div class="legend-item"><div class="leg-dot" style="background:#4d9fff"></div>OV2640 — PPE Camera</div>
+    <div class="legend-item"><div class="leg-dot" style="background:#fbbf24"></div>ThingSpeak / Cloud Node</div>
+</div>
+
+<div id="hint">🖱 Drag to orbit · Scroll to zoom · Click buttons to focus</div>
+<div id="alert-stack">
+    <div class="alert-card red"   id="alert-wash">⚠ HANDWASH ALERT — Duration &lt; 15 s!</div>
+    <div class="alert-card amber" id="alert-temp">🌡 FRIDGE ALERT — Temp out of range (0–7°C)!</div>
+    <div class="alert-card blue"  id="alert-ppe">🎭 PPE VIOLATION — Missing mask / gloves / apron!</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════
+// SCENE SETUP
+// ═══════════════════════════════════════════════════════
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x060a14);
+scene.fog = new THREE.FogExp2(0x060a14, 0.016);
+
+const camera = new THREE.PerspectiveCamera(55, window.innerWidth/window.innerHeight, 0.1, 300);
+camera.position.set(0, 10, 28);
+camera.lookAt(0, 0, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.getElementById('container').appendChild(renderer.domElement);
+
+// Lights
+scene.add(new THREE.AmbientLight(0x1a2744, 1.4));
+const sun = new THREE.DirectionalLight(0xffffff, 0.9);
+sun.position.set(10, 20, 12); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); scene.add(sun);
+const fill1 = new THREE.PointLight(0x00e5a0, 0.5, 40); fill1.position.set(-10, 8, 8); scene.add(fill1);
+const fill2 = new THREE.PointLight(0xff9d00, 0.3, 25); fill2.position.set(8, 3, 5); scene.add(fill2);
+const fill3 = new THREE.PointLight(0x4d9fff, 0.4, 30); fill3.position.set(0, 5, -8); scene.add(fill3);
+
+// Floor with grid
+const floorGeo = new THREE.PlaneGeometry(80, 60, 40, 30);
+const floorMat = new THREE.MeshPhongMaterial({ color: 0x0d1117 });
+const floor = new THREE.Mesh(floorGeo, floorMat);
+floor.rotation.x = -Math.PI/2; floor.position.y = -3.2; floor.receiveShadow = true; scene.add(floor);
+const gridHelper = new THREE.GridHelper(80, 40, 0x1a2a40, 0x131c2e);
+gridHelper.position.y = -3.18; scene.add(gridHelper);
+
+// Back wall
+const wallMat = new THREE.MeshPhongMaterial({ color: 0x0c1220 });
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(80, 25), wallMat);
+wall.position.set(0, 9.3, -12); wall.receiveShadow = true; scene.add(wall);
+// Side wall
+const sideWall = new THREE.Mesh(new THREE.PlaneGeometry(30, 25), wallMat);
+sideWall.position.set(-22, 9.3, 3); sideWall.rotation.y = Math.PI/2; sideWall.receiveShadow = true; scene.add(sideWall);
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+function box(w,h,d,color,shine=20,transparent=false,opacity=1) {
+    const m = new THREE.MeshPhongMaterial({ color, shininess: shine });
+    if(transparent){ m.transparent=true; m.opacity=opacity; }
+    return new THREE.Mesh(new THREE.BoxGeometry(w,h,d), m);
+}
+function sphere(r,color,emissive=true) {
+    return new THREE.Mesh(new THREE.SphereGeometry(r,14,14), new THREE.MeshPhongMaterial({
+        color, emissive: emissive ? color : 0, emissiveIntensity: 0.4, shininess:60
+    }));
+}
+function cylinder(rt,rb,h,segs,color,emissive=false) {
+    return new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segs), new THREE.MeshPhongMaterial({
+        color, emissive: emissive?color:0, emissiveIntensity:0.3, shininess:50
+    }));
+}
+function label(text, color, scale=1) {
+    const c = document.createElement('canvas'); c.width=512; c.height=128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#'+color.toString(16).padStart(6,'0');
+    ctx.font = `Bold ${50*scale}px Exo 2, Arial`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(text, 256, 64);
+    const tex = new THREE.CanvasTexture(c);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true }));
+    sp.scale.set(2.4*scale, 0.6*scale, 1);
+    return sp;
+}
+function line(p1,p2,color,parent) {
+    const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...p1), new THREE.Vector3(...p2)]);
+    const l = new THREE.Line(geo, new THREE.LineBasicMaterial({color}));
+    parent.add(l); return l;
+}
+function makePCB(w,d,color=0x1a3a1a) {
+    const g = new THREE.Group();
+    const base = box(w,0.09,d,color,10); g.add(base);
+    const top = box(w*0.95,0.02,d*0.95,0x1d5c1d); top.position.y=0.055; g.add(top);
+    return g;
+}
+function makeESP32(label_text, labelColor) {
+    const g = new THREE.Group();
+    const pcb = makePCB(1.1,0.65); g.add(pcb);
+    const chip = box(0.3,0.07,0.3,0x111111,80); chip.position.set(0.15,0.08,0.05); g.add(chip);
+    const wifi = box(0.28,0.06,0.18,0x2d2d2d,60); wifi.position.set(0.22,0.08,-0.28); g.add(wifi);
+    const ant = box(0.025,0.05,0.14,0xd4a843); ant.position.set(0.32,0.09,-0.35); g.add(ant);
+    const usb = box(0.12,0.07,0.09,0x445566); usb.position.set(-0.38,0.08,0.22); g.add(usb);
+    const led = sphere(0.04,labelColor); led.position.set(-0.3,0.1,-0.25); g.add(led);
+    led.userData.isLed = true;
+    const lbl = label('ESP32', labelColor, 0.7);
+    lbl.position.set(0, 0.5, 0); g.add(lbl);
+    return g;
+}
+
+const allSensorGroups = [];
+const flowObjects = [];
+
+// ═══════════════════════════════════════════════════════
+// NODE 1 — REFRIGERATOR
+// ═══════════════════════════════════════════════════════
+const fridgeGroup = new THREE.Group();
+fridgeGroup.position.set(-10, 0, -9);
+scene.add(fridgeGroup);
+
+// Main body
+const fridgeBody = box(4.2, 7.5, 3.2, 0xd8e4f0, 40);
+fridgeBody.position.y = 0.55; fridgeBody.castShadow = true; fridgeBody.receiveShadow = true;
+fridgeGroup.add(fridgeBody);
+// Handle
+const handle = box(0.12, 2.8, 0.15, 0x8899aa, 80);
+handle.position.set(2.0, 0.8, 1.65); fridgeGroup.add(handle);
+const hBar1 = box(0.18, 0.18, 0.28, 0x6677aa); hBar1.position.set(2.0, 2.2, 1.58); fridgeGroup.add(hBar1);
+const hBar2 = box(0.18, 0.18, 0.28, 0x6677aa); hBar2.position.set(2.0, -0.6, 1.58); fridgeGroup.add(hBar2);
+// Door seal
+const seal = box(4.28, 7.6, 0.06, 0xcccccc, 5);
+seal.position.set(0, 0.55, 1.64); fridgeGroup.add(seal);
+// Logo panel
+const logo = box(1.2, 0.5, 0.04, 0x445566); logo.position.set(-0.5, 2.5, 1.68); fridgeGroup.add(logo);
+// Ventilation grille bottom-back
+const ventGrille = box(3.8, 0.35, 0.1, 0x334455);
+ventGrille.position.set(0, -3.4, -1.55); fridgeGroup.add(ventGrille);
+for(let i=-1.6;i<=1.6;i+=0.35){ const vs=box(0.04,0.3,0.06,0x223344); vs.position.set(i,-3.4,-1.5); fridgeGroup.add(vs); }
+
+// Internal shelves (x-ray group)
+const fridgeInterior = new THREE.Group();
+for(let y=-1.5;y<=1.5;y+=1.0){ const sh=box(3.8,0.06,2.9,0x99bbdd,10,true,0.5); sh.position.set(0,y+0.55,0); fridgeInterior.add(sh); }
+fridgeInterior.visible = false;
+fridgeGroup.add(fridgeInterior);
+
+// ── SENSORS INSIDE FRIDGE ──
+const fridgeSensorGroup = new THREE.Group();
+fridgeGroup.add(fridgeSensorGroup);
+allSensorGroups.push(fridgeSensorGroup);
+
+// DHT11 — blue-green pill on rear wall, mid-shelf
+const dht11 = cylinder(0.1,0.1,0.35,12,0x00e5a0,true);
+dht11.position.set(0.5, 0.8, -1.45); dht11.rotation.x = Math.PI/2;
+fridgeSensorGroup.add(dht11);
+// DHT11 legs
+for(let lx of [-0.05,0.05]){ const leg=cylinder(0.015,0.015,0.3,6,0xaaaaaa); leg.position.set(0.5+lx,0.8,-1.75); leg.rotation.x=Math.PI/2; fridgeSensorGroup.add(leg); }
+const dht11L = label('DHT11', 0x00e5a0, 0.75);
+dht11L.position.set(0.5, 1.35, -1.55); fridgeSensorGroup.add(dht11L);
+
+// MQ-135 — blue dome, upper rear wall
+const mq135Body = box(0.32,0.28,0.22,0x2244aa,40);
+mq135Body.position.set(-0.5, 2.2, -1.45); fridgeSensorGroup.add(mq135Body);
+const mq135Dome = new THREE.Mesh(new THREE.SphereGeometry(0.14,12,12,0,Math.PI*2,0,Math.PI/2),
+    new THREE.MeshPhongMaterial({color:0x38bdf8,emissive:0x38bdf8,emissiveIntensity:0.35,shininess:60}));
+mq135Dome.position.set(-0.5, 2.42, -1.45); fridgeSensorGroup.add(mq135Dome);
+const mq135L = label('MQ-135', 0x38bdf8, 0.72);
+mq135L.position.set(-0.5, 2.85, -1.55); fridgeSensorGroup.add(mq135L);
+
+// MQ-136 — purple dome, mid rear wall
+const mq136Body = box(0.32,0.28,0.22,0x3a2060,40);
+mq136Body.position.set(-0.5, 0.8, -1.45); fridgeSensorGroup.add(mq136Body);
+const mq136Dome = new THREE.Mesh(new THREE.SphereGeometry(0.14,12,12,0,Math.PI*2,0,Math.PI/2),
+    new THREE.MeshPhongMaterial({color:0xa78bfa,emissive:0xa78bfa,emissiveIntensity:0.35,shininess:60}));
+mq136Dome.position.set(-0.5, 1.02, -1.45); fridgeSensorGroup.add(mq136Dome);
+const mq136L = label('MQ-136', 0xa78bfa, 0.72);
+mq136L.position.set(-0.5, 1.45, -1.55); fridgeSensorGroup.add(mq136L);
+
+// MQ-137 — pink dome, lower rear wall
+const mq137Body = box(0.32,0.28,0.22,0x602040,40);
+mq137Body.position.set(-0.5, -0.6, -1.45); fridgeSensorGroup.add(mq137Body);
+const mq137Dome = new THREE.Mesh(new THREE.SphereGeometry(0.14,12,12,0,Math.PI*2,0,Math.PI/2),
+    new THREE.MeshPhongMaterial({color:0xf472b6,emissive:0xf472b6,emissiveIntensity:0.35,shininess:60}));
+mq137Dome.position.set(-0.5, -0.38, -1.45); fridgeSensorGroup.add(mq137Dome);
+const mq137L = label('MQ-137', 0xf472b6, 0.72);
+mq137L.position.set(-0.5, 0.05, -1.55); fridgeSensorGroup.add(mq137L);
+
+// ESP32 mounted on side of fridge
+const esp32Fridge = makeESP32('ESP32', 0x00e5a0);
+esp32Fridge.position.set(2.25, -1.8, 1.2);
+esp32Fridge.rotation.y = Math.PI/2;
+fridgeSensorGroup.add(esp32Fridge);
+
+// Wires from sensors to ESP32
+const espFridgeWorld = new THREE.Vector3(2.25, -1.8, 1.2);
+line([0.5,0.8,-1.45], [2.1,-1.4,1.1], 0x00e5a0, fridgeSensorGroup);
+line([-0.5,2.2,-1.45], [2.1,-1.0,1.1], 0x38bdf8, fridgeSensorGroup);
+line([-0.5,0.8,-1.45], [2.1,-1.6,1.1], 0xa78bfa, fridgeSensorGroup);
+line([-0.5,-0.6,-1.45], [2.1,-2.0,1.1], 0xf472b6, fridgeSensorGroup);
+
+const fridgeLabel = label('NODE 1 — REFRIGERATOR', 0x00e5a0, 0.9);
+fridgeLabel.position.set(0, 5.0, 0); fridgeGroup.add(fridgeLabel);
+
+// ═══════════════════════════════════════════════════════
+// NODE 2 — HANDWASH STATION
+// ═══════════════════════════════════════════════════════
+const sinkGroup = new THREE.Group();
+sinkGroup.position.set(2, -0.5, 3);
+scene.add(sinkGroup);
+
+// Counter / vanity base
+const counter = box(5.5, 1.0, 2.8, 0x8899aa, 20);
+counter.position.y = 0; counter.castShadow=true; counter.receiveShadow=true; sinkGroup.add(counter);
+const counterTop = box(5.5, 0.08, 2.8, 0xaabbcc, 40);
+counterTop.position.y = 0.54; sinkGroup.add(counterTop);
+// Splash back
+const sback = box(5.5, 2.5, 0.14, 0x9aabb8);
+sback.position.set(0, 1.75, -1.44); sinkGroup.add(sback);
+const tiles1 = box(5.4, 2.3, 0.06, 0x778899); tiles1.position.set(0, 1.75, -1.38); sinkGroup.add(tiles1);
+for(let tx=-2.5;tx<=2.5;tx+=0.7){ for(let ty=0.5;ty<=2.8;ty+=0.55){
+    const tg = box(0.65,0.5,0.04,0x8899aa); tg.position.set(tx,ty,-1.36); sinkGroup.add(tg);
+}}
+
+// Sink basin
+const sinkBasin = box(2.2, 0.45, 1.5, 0x334455, 60);
+sinkBasin.position.set(-0.5, 0.28, 0.1); sinkGroup.add(sinkBasin);
+const basinInner = box(1.9, 0.35, 1.2, 0x223344, 80);
+basinInner.position.set(-0.5, 0.36, 0.1); sinkGroup.add(basinInner);
+const drain = cylinder(0.1,0.1,0.05,16,0x111111); drain.position.set(-0.5,0.14,0.1); sinkGroup.add(drain);
+
+// Faucet
+const faucetBase = box(0.22,0.55,0.22,0x8899aa,80);
+faucetBase.position.set(-0.5,0.82,-0.5); sinkGroup.add(faucetBase);
+const faucetArm = box(0.08,0.08,0.85,0x8899aa,80);
+faucetArm.position.set(-0.5,1.24,-0.1); sinkGroup.add(faucetArm);
+const faucetHead = cylinder(0.06,0.05,0.22,12,0x778899,false);
+faucetHead.position.set(-0.5,1.18,0.32); faucetHead.rotation.x=Math.PI/2; sinkGroup.add(faucetHead);
+// Knobs
+[-0.28,0.28].forEach(ox => {
+    const knob = cylinder(0.1,0.1,0.12,16,0x6677aa); knob.position.set(ox+(-0.5),0.68,-0.48); sinkGroup.add(knob);
+});
+
+// Soap dispenser
+const soap = box(0.4,0.9,0.35,0xd4e8ff,40);
+soap.position.set(1.2,0.95,-0.4); sinkGroup.add(soap);
+const soapPump = box(0.1,0.55,0.1,0x99aacc); soapPump.position.set(1.2,1.68,-0.4); sinkGroup.add(soapPump);
+const soapHead = box(0.2,0.08,0.28,0x8899bb); soapHead.position.set(1.2,1.98,-0.26); sinkGroup.add(soapHead);
+
+// Mirror above counter
+const mirror = box(4.5,2.5,0.08,0x99ccee,90);
+mirror.position.set(0,2.8,-1.42); sinkGroup.add(mirror);
+const mirrorFrame = box(4.65,2.65,0.06,0x445566); mirrorFrame.position.set(0,2.8,-1.46); sinkGroup.add(mirrorFrame);
+
+// ── HC-SR501 PIR SENSOR ──
+const sinkSensorGroup = new THREE.Group();
+sinkGroup.add(sinkSensorGroup);
+allSensorGroups.push(sinkSensorGroup);
+
+// HC-SR501 housing
+const pirBase = box(0.55,0.45,0.2,0xf0e8d0,30);
+pirBase.position.set(-0.5,4.6,-1.2); sinkSensorGroup.add(pirBase);
+const pirDome = new THREE.Mesh(new THREE.SphereGeometry(0.22,16,16,0,Math.PI*2,0,Math.PI/2),
+    new THREE.MeshPhongMaterial({color:0xffeecc,transparent:true,opacity:0.7,shininess:100}));
+pirDome.position.set(-0.5, 4.82, -1.2); sinkSensorGroup.add(pirDome);
+// PIR detection cone (FOV)
+const coneGeo = new THREE.ConeGeometry(2.2,5,24,1,true);
+const coneMat = new THREE.MeshPhongMaterial({color:0xff9d00,transparent:true,opacity:0.06,side:THREE.DoubleSide});
+const pirCone = new THREE.Mesh(coneGeo, coneMat);
+pirCone.position.set(-0.5,2.4,-1.0); pirCone.rotation.x = 0.4;
+sinkSensorGroup.add(pirCone);
+// Cone outline
+const coneEdges = new THREE.LineSegments(new THREE.EdgesGeometry(coneGeo),
+    new THREE.LineBasicMaterial({color:0xff9d00,transparent:true,opacity:0.15}));
+coneEdges.position.copy(pirCone.position); coneEdges.rotation.copy(pirCone.rotation);
+sinkSensorGroup.add(coneEdges);
+
+const pirL = label('HC-SR501 PIR', 0xff9d00, 0.8);
+pirL.position.set(-0.5, 5.4, -1.0); sinkSensorGroup.add(pirL);
+const pirSub = label('1.2m above sink', 0x665030, 0.65);
+pirSub.position.set(-0.5, 4.95, -1.0); sinkSensorGroup.add(pirSub);
+
+// ESP32 at sink
+const esp32Sink = makeESP32('ESP32', 0xff9d00);
+esp32Sink.position.set(1.8, 0.75, -1.2); sinkSensorGroup.add(esp32Sink);
+
+// Wire PIR to ESP32
+line([-0.5,4.6,-1.2],[1.8,1.0,-1.2], 0xff9d00, sinkSensorGroup);
+
+// Alert indicator LED on wall
+const alertLed = sphere(0.1,0xff4d6e,true);
+alertLed.position.set(1.0,3.8,-1.38); sinkSensorGroup.add(alertLed);
+const alertL = label('ALERT < 15s', 0xff4d6e, 0.7);
+alertL.position.set(1.0, 4.25, -1.2); sinkSensorGroup.add(alertL);
+
+const sinkLabel = label('NODE 2 — HAND WASH', 0xff9d00, 0.9);
+sinkLabel.position.set(0, 6.2, 0); sinkGroup.add(sinkLabel);
+
+// ═══════════════════════════════════════════════════════
+// NODE 3 — PPE CAMERA (entry)
+// ═══════════════════════════════════════════════════════
+const camGroup = new THREE.Group();
+camGroup.position.set(-4, 5.5, 6);
+scene.add(camGroup);
+
+// Ceiling mount bracket
+const bracket = box(0.5, 0.6, 0.5, 0x334455,30);
+bracket.position.y = 0; camGroup.add(bracket);
+const bracketArm = box(0.12, 0.12, 1.1, 0x445566);
+bracketArm.position.set(0,-0.4,0.55); camGroup.add(bracketArm);
+
+// Camera housing
+const camHousing = box(0.9, 0.55, 0.7, 0x1a2030, 60);
+camHousing.position.set(0,-0.55,0.95); camHousing.castShadow=true; camGroup.add(camHousing);
+const camFront = box(0.88, 0.5, 0.06, 0x0a1020, 80);
+camFront.position.set(0,-0.55,1.32); camGroup.add(camFront);
+// Lens barrel
+const lensOuter = cylinder(0.18,0.16,0.28,20,0x222233,false);
+lensOuter.position.set(0,-0.55,1.4); lensOuter.rotation.x=Math.PI/2; camGroup.add(lensOuter);
+const lensGlass = new THREE.Mesh(new THREE.CircleGeometry(0.13,20),
+    new THREE.MeshPhongMaterial({color:0x1a3a7a,transparent:true,opacity:0.9,shininess:200,reflectivity:1}));
+lensGlass.position.set(0,-0.55,1.55); camGroup.add(lensGlass);
+// Lens reflection dot
+const refDot = sphere(0.03,0xffffff,false); refDot.position.set(0.04,-0.52,1.56); camGroup.add(refDot);
+// IR LEDs around lens
+for(let i=0;i<8;i++){
+    const a=(Math.PI*2/8)*i; const r=0.22;
+    const irLed = sphere(0.03,0xdd2200,true);
+    irLed.position.set(Math.cos(a)*r, -0.55+Math.sin(a)*r, 1.54);
+    camGroup.add(irLed);
+}
+// ESP32-CAM chip on back
+const esp32Cam = makeESP32('ESP32-CAM', 0x4d9fff);
+esp32Cam.position.set(0, -0.3, 0.45); esp32Cam.rotation.y = Math.PI; camGroup.add(esp32Cam);
+
+// Status LED
+const camLed = sphere(0.06,0x4d9fff,true);
+camLed.position.set(0.35,-0.38,1.32); camGroup.add(camLed);
+
+// FOV frustum — wide angle
+const camFovGroup = new THREE.Group();
+camFovGroup.position.set(0,-0.55,1.54);
+const w=3.5,h=2.8,depth=6.5;
+const frustumPts = [
+    new THREE.Vector3(0,0,0),new THREE.Vector3(w,h,depth),new THREE.Vector3(-w,h,depth),
+    new THREE.Vector3(0,0,0),new THREE.Vector3(w,-h,depth),new THREE.Vector3(-w,-h,depth),
+    new THREE.Vector3(w,h,depth),new THREE.Vector3(-w,h,depth),
+    new THREE.Vector3(-w,h,depth),new THREE.Vector3(-w,-h,depth),
+    new THREE.Vector3(-w,-h,depth),new THREE.Vector3(w,-h,depth),
+    new THREE.Vector3(w,-h,depth),new THREE.Vector3(w,h,depth),
+    new THREE.Vector3(0,0,0),new THREE.Vector3(-w,h,depth),
+    new THREE.Vector3(0,0,0),new THREE.Vector3(-w,-h,depth),
+    new THREE.Vector3(0,0,0),new THREE.Vector3(w,h,depth),
+    new THREE.Vector3(0,0,0),new THREE.Vector3(w,-h,depth),
+];
+const fovGeo = new THREE.BufferGeometry().setFromPoints(frustumPts);
+const fovLines = new THREE.LineSegments(fovGeo, new THREE.LineBasicMaterial({color:0x4d9fff,transparent:true,opacity:0.2}));
+fovLines.rotation.x = 0.5; camFovGroup.add(fovLines);
+// Filled FOV planes
+const fovPlane = new THREE.Mesh(
+    new THREE.ConeGeometry(3.2,6.5,4,1,true),
+    new THREE.MeshPhongMaterial({color:0x4d9fff,transparent:true,opacity:0.04,side:THREE.DoubleSide})
+);
+fovPlane.rotation.x=Math.PI/2+0.5; fovPlane.position.z=3.0; camFovGroup.add(fovPlane);
+scene.add(camFovGroup);
+camFovGroup.position.copy(camGroup.position).add(new THREE.Vector3(0,-0.55,1.54));
+
+// Stylised person in FOV
+const personGroup = new THREE.Group();
+personGroup.position.set(-3.5, 1.0, 11);
+
+// Legs
+[-0.16, 0.16].forEach(lx => {
+    const leg = box(0.18, 0.6, 0.18, 0x1e3a6e, 15);
+    leg.position.set(lx, -0.62, 0); personGroup.add(leg);
+    const shoe = box(0.2, 0.1, 0.28, 0x111111, 10);
+    shoe.position.set(lx, -0.97, 0.05); personGroup.add(shoe);
+});
+
+// Torso
+const pBody = box(0.54, 0.78, 0.28, 0x2244aa, 20);
+pBody.position.set(0, -0.08, 0); personGroup.add(pBody);
+// White apron over torso
+const apron = box(0.4, 0.72, 0.3, 0xeeeedd, 15);
+apron.position.set(0, -0.08, 0.01); personGroup.add(apron);
+
+// Arms
+[-0.42, 0.42].forEach(ax => {
+    const arm = box(0.17, 0.62, 0.17, 0x2244aa, 15);
+    arm.position.set(ax, -0.18, 0); personGroup.add(arm);
+    const glove = box(0.2, 0.22, 0.2, 0x22aa55, 30);
+    glove.material.emissive = new THREE.Color(0x115522);
+    glove.material.emissiveIntensity = 0.3;
+    glove.position.set(ax, -0.56, 0); personGroup.add(glove);
+});
+
+// Neck
+const neck = cylinder(0.09, 0.1, 0.15, 8, 0xffccaa, false);
+neck.position.set(0, 0.41, 0); personGroup.add(neck);
+
+// Head
+const pHead = new THREE.Mesh(
+    new THREE.SphereGeometry(0.26, 16, 12),
+    new THREE.MeshPhongMaterial({color:0xffccaa, shininess:25})
+);
+pHead.scale.set(1, 1.08, 0.96);
+pHead.position.set(0, 0.72, 0); personGroup.add(pHead);
+
+// Face mask
+const pMask = box(0.34, 0.15, 0.3, 0x00bb88, 40);
+pMask.material.emissive = new THREE.Color(0x004433);
+pMask.material.emissiveIntensity = 0.35;
+pMask.position.set(0, 0.62, 0.16); personGroup.add(pMask);
+
+// Hair net dome
+const hairNet = new THREE.Mesh(
+    new THREE.SphereGeometry(0.28, 12, 8, 0, Math.PI*2, 0, Math.PI*0.52),
+    new THREE.MeshPhongMaterial({color:0x997700, transparent:true, opacity:0.72, wireframe:true})
+);
+hairNet.position.set(0, 0.72, 0); personGroup.add(hairNet);
+
+// Cap
+const cap = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.27, 0.29, 0.11, 16),
+    new THREE.MeshPhongMaterial({color:0xffffff, shininess:20})
+);
+cap.position.set(0, 0.98, 0); personGroup.add(cap);
+const capBrim = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.33, 0.33, 0.04, 16),
+    new THREE.MeshPhongMaterial({color:0xeeeeee, shininess:15})
+);
+capBrim.position.set(0, 0.92, 0); personGroup.add(capBrim);
+
+scene.add(personGroup);
+
+// PPE scan frame
+const scanFrame = new THREE.Group();
+const sfMat = new THREE.LineBasicMaterial({color:0x4d9fff,transparent:true,opacity:0.5});
+const sfGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-0.7, 1.35,0),new THREE.Vector3(-0.7,-1.1,0),
+    new THREE.Vector3( 0.7,-1.1,0),new THREE.Vector3( 0.7, 1.35,0),
+    new THREE.Vector3(-0.7, 1.35,0)
+]);
+const sfLine = new THREE.Line(sfGeo,sfMat); scanFrame.add(sfLine);
+// Corner brackets
+[[-0.7,1.35],[0.7,1.35],[-0.7,-1.1],[0.7,-1.1]].forEach(([bx,by])=>{
+    const bkH = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(bx,by,0), new THREE.Vector3(bx+(bx>0?-0.2:0.2),by,0)
+    ]), new THREE.LineBasicMaterial({color:0x00e5a0,transparent:true,opacity:0.9}));
+    const bkV = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(bx,by,0), new THREE.Vector3(bx,by+(by>0?-0.2:0.2),0)
+    ]), new THREE.LineBasicMaterial({color:0x00e5a0,transparent:true,opacity:0.9}));
+    scanFrame.add(bkH); scanFrame.add(bkV);
+});
+// Scan line
+const scanLine = new THREE.Mesh(new THREE.PlaneGeometry(1.4,0.035),
+    new THREE.MeshPhongMaterial({color:0x4d9fff,transparent:true,opacity:0.8,emissive:0x4d9fff,emissiveIntensity:1.0}));
+scanLine.position.z=0.02; scanFrame.add(scanLine);
+scanFrame.position.copy(personGroup.position);
+scanFrame.position.z -= 0.1;
+scene.add(scanFrame);
+
+const camSensorGroup = new THREE.Group();
+scene.add(camSensorGroup);
+allSensorGroups.push(camSensorGroup);
+camSensorGroup.add(personGroup);
+camSensorGroup.add(scanFrame);
+camSensorGroup.add(fovLines);
+
+const camLabel = label('NODE 3 — PPE CAMERA', 0x4d9fff, 0.9);
+camLabel.position.set(-4, 7.2, 5); scene.add(camLabel);
+
+// ═══════════════════════════════════════════════════════
+// THINGSPEAK — TV SCREEN DASHBOARD
+// ═══════════════════════════════════════════════════════
+const cloudGroup = new THREE.Group();
+cloudGroup.position.set(17, 3.5, -10);
+cloudGroup.rotation.y = -0.45;
+scene.add(cloudGroup);
+
+// ── TV body (dark bezel) ──
+const tvBody = box(7.2, 4.4, 0.38, 0x0a0c14, 30);
+tvBody.castShadow = true; cloudGroup.add(tvBody);
+
+// bezel border glow (thin inner frame)
+const bezel = box(7.0, 4.2, 0.36, 0x111827, 20);
+bezel.material.emissive = new THREE.Color(0x00e5a0);
+bezel.material.emissiveIntensity = 0.06;
+cloudGroup.add(bezel);
+
+// ── TV stand ──
+const standPole = cylinder(0.12, 0.12, 1.1, 8, 0x1a1a2a, false);
+standPole.position.set(0, -2.75, 0); cloudGroup.add(standPole);
+const standBase = box(2.2, 0.14, 0.9, 0x111827, 10);
+standBase.position.set(0, -3.35, 0); cloudGroup.add(standBase);
+
+// ── Screen canvas texture ──
+const SC_W = 1024, SC_H = 614;
+const screenCanvas = document.createElement('canvas');
+screenCanvas.width = SC_W; screenCanvas.height = SC_H;
+const ctx2d = screenCanvas.getContext('2d');
+const screenTex = new THREE.CanvasTexture(screenCanvas);
+
+const screenMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.8, 4.08),
+    new THREE.MeshBasicMaterial({ map: screenTex })
+);
+screenMesh.position.z = 0.21;
+cloudGroup.add(screenMesh);
+
+// ── Screen glow (emissive plane slightly behind) ──
+const glowMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.9, 4.18),
+    new THREE.MeshPhongMaterial({ color:0x001a2a, emissive:0x002233, emissiveIntensity:0.4, transparent:true, opacity:0.5 })
+);
+glowMesh.position.z = 0.19; cloudGroup.add(glowMesh);
+
+// ── Simulated live sensor data ──
+const sensorData = {
+    temp:   { val: 3.8,  unit:'°C',  label:'FRIDGE TEMP',   color:'#00e5a0', min:0,   max:10,  safe:[0,7]  },
+    hum:    { val: 72,   unit:'%',   label:'HUMIDITY',       color:'#38bdf8', min:40,  max:100, safe:[50,80] },
+    co2:    { val: 420,  unit:'ppm', label:'CO₂ (MQ-135)',   color:'#a78bfa', min:300, max:900, safe:[300,600] },
+    h2s:    { val: 0.8,  unit:'ppm', label:'H₂S (MQ-136)',   color:'#f472b6', min:0,   max:5,   safe:[0,2]  },
+    nh3:    { val: 1.2,  unit:'ppm', label:'NH₃ (MQ-137)',   color:'#fb923c', min:0,   max:8,   safe:[0,3]  },
+    wash:   { val: 22,   unit:'s',   label:'WASH DURATION',  color:'#ff9d00', min:0,   max:40,  safe:[15,40] },
+    ppe:    { val: 100,  unit:'%',   label:'PPE COMPLIANCE', color:'#4d9fff', min:0,   max:100, safe:[80,100] },
+};
+const sparklines = {};
+Object.keys(sensorData).forEach(k => { sparklines[k] = Array(30).fill(sensorData[k].val); });
+
+function nudge(k) {
+    const d = sensorData[k];
+    let v = d.val + (Math.random()-0.48)*((d.max-d.min)*0.04);
+    v = Math.max(d.min, Math.min(d.max, v));
+    d.val = parseFloat(v.toFixed(1));
+    sparklines[k].push(d.val); sparklines[k].shift();
+}
+
+function isAlert(k) {
+    const d = sensorData[k];
+    return d.val < d.safe[0] || d.val > d.safe[1];
+}
+
+// roundRect polyfill for older browsers
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r) {
+        const rad = Array.isArray(r) ? r : [r,r,r,r];
+        const [tl,tr,br,bl] = [rad[0]||0, rad[1]||0, rad[2]||0, rad[3]||0];
+        this.moveTo(x+tl,y);
+        this.lineTo(x+w-tr,y); this.arcTo(x+w,y,x+w,y+tr,tr);
+        this.lineTo(x+w,y+h-br); this.arcTo(x+w,y+h,x+w-br,y+h,br);
+        this.lineTo(x+bl,y+h); this.arcTo(x,y+h,x,y+h-bl,bl);
+        this.lineTo(x,y+tl); this.arcTo(x,y,x+tl,y,tl);
+        this.closePath();
+    };
+}
+
+function drawScreen(t) {
+    const W = SC_W, H = SC_H;
+    // Background
+    ctx2d.fillStyle = '#060c18';
+    ctx2d.fillRect(0, 0, W, H);
+
+    // Subtle scanline effect
+    for(let y=0; y<H; y+=4) {
+        ctx2d.fillStyle = 'rgba(0,0,0,0.18)';
+        ctx2d.fillRect(0, y, W, 2);
+    }
+
+    // Header bar
+    const hdrGrad = ctx2d.createLinearGradient(0,0,W,0);
+    hdrGrad.addColorStop(0,'#001a0f'); hdrGrad.addColorStop(1,'#000d1a');
+    ctx2d.fillStyle = hdrGrad;
+    ctx2d.fillRect(0, 0, W, 62);
+    ctx2d.strokeStyle = '#00e5a040'; ctx2d.lineWidth = 1;
+    ctx2d.beginPath(); ctx2d.moveTo(0,62); ctx2d.lineTo(W,62); ctx2d.stroke();
+
+    // ThingSpeak logo text
+    ctx2d.font = 'bold 22px "Share Tech Mono", monospace';
+    ctx2d.fillStyle = '#00e5a0'; ctx2d.textAlign = 'left';
+    ctx2d.fillText('ThingSpeak', 20, 38);
+    ctx2d.font = '13px "Share Tech Mono", monospace';
+    ctx2d.fillStyle = '#334155';
+    ctx2d.fillText('SMART CANTEEN — LIVE DASHBOARD', 148, 38);
+
+    // Live dot + time
+    const now = new Date();
+    const ts = now.toTimeString().slice(0,8);
+    ctx2d.font = '12px "Share Tech Mono", monospace';
+    ctx2d.fillStyle = (Math.floor(t*2)%2===0) ? '#00e5a0' : '#003322';
+    ctx2d.fillText('●', W-130, 38);
+    ctx2d.fillStyle = '#64748b';
+    ctx2d.fillText('LIVE  '+ts, W-110, 38);
+
+    // ── Stat cards grid (2 rows × 4 cols but 7 items) ──
+    const keys = Object.keys(sensorData);
+    const cols = 4, cardW = 232, cardH = 118, padX = 18, padY = 76, gapX = 12, gapY = 10;
+    keys.forEach((k, i) => {
+        const col = i % cols, row = Math.floor(i / cols);
+        const cx = padX + col*(cardW+gapX);
+        const cy = padY + row*(cardH+gapY);
+        const d = sensorData[k];
+        const alert = isAlert(k);
+
+        // card bg
+        const cardGrad = ctx2d.createLinearGradient(cx, cy, cx, cy+cardH);
+        cardGrad.addColorStop(0, alert ? '#1a0810' : '#08101e');
+        cardGrad.addColorStop(1, '#050a14');
+        ctx2d.fillStyle = cardGrad;
+        ctx2d.beginPath();
+        ctx2d.roundRect(cx, cy, cardW, cardH, 8);
+        ctx2d.fill();
+
+        // border
+        ctx2d.strokeStyle = alert
+            ? `rgba(255,77,110,${0.4+0.3*Math.sin(t*4)})`
+            : d.color+'55';
+        ctx2d.lineWidth = alert ? 1.5 : 1;
+        ctx2d.beginPath(); ctx2d.roundRect(cx, cy, cardW, cardH, 8); ctx2d.stroke();
+
+        // colour accent top bar
+        ctx2d.fillStyle = alert ? '#ff4d6e' : d.color;
+        ctx2d.beginPath(); ctx2d.roundRect(cx, cy, cardW, 3, [8,8,0,0]); ctx2d.fill();
+
+        // label
+        ctx2d.font = '10px "Share Tech Mono", monospace';
+        ctx2d.fillStyle = '#64748b'; ctx2d.textAlign = 'left';
+        ctx2d.fillText(d.label, cx+10, cy+20);
+
+        // alert badge
+        if(alert) {
+            ctx2d.font = 'bold 9px "Share Tech Mono", monospace';
+            ctx2d.fillStyle = `rgba(255,77,110,${0.7+0.3*Math.sin(t*4)})`;
+            ctx2d.fillText('⚠ ALERT', cx+cardW-70, cy+20);
+        }
+
+        // value
+        ctx2d.font = `bold 34px "Exo 2", sans-serif`;
+        ctx2d.fillStyle = alert ? '#ff4d6e' : d.color;
+        ctx2d.textAlign = 'left';
+        ctx2d.fillText(d.val, cx+10, cy+64);
+
+        // unit
+        ctx2d.font = '13px "Share Tech Mono", monospace';
+        ctx2d.fillStyle = '#475569';
+        ctx2d.fillText(d.unit, cx+10, cy+82);
+
+        // safe range
+        ctx2d.font = '9px "Share Tech Mono", monospace';
+        ctx2d.fillStyle = '#334155';
+        ctx2d.textAlign = 'right';
+        ctx2d.fillText(`safe: ${d.safe[0]}–${d.safe[1]}${d.unit}`, cx+cardW-8, cy+82);
+
+        // sparkline
+        const sl = sparklines[k];
+        const slX = cx+8, slY = cy+cardH-8, slW = cardW-16, slH = 22;
+        ctx2d.strokeStyle = (alert ? '#ff4d6e' : d.color)+'88';
+        ctx2d.lineWidth = 1.5;
+        ctx2d.beginPath();
+        sl.forEach((v,j) => {
+            const px2 = slX + (j/(sl.length-1))*slW;
+            const py2 = slY - ((v-d.min)/(d.max-d.min))*slH;
+            j===0 ? ctx2d.moveTo(px2,py2) : ctx2d.lineTo(px2,py2);
+        });
+        ctx2d.stroke();
+
+        // sparkline fill
+        ctx2d.lineTo(slX+slW, slY); ctx2d.lineTo(slX, slY);
+        ctx2d.closePath();
+        ctx2d.fillStyle = (alert ? '#ff4d6e' : d.color)+'18';
+        ctx2d.fill();
+    });
+
+    // ── Node status row at bottom ──
+    const footY = H - 30;
+    ctx2d.strokeStyle = '#0d1a2a'; ctx2d.lineWidth=1;
+    ctx2d.beginPath(); ctx2d.moveTo(0, footY-10); ctx2d.lineTo(W, footY-10); ctx2d.stroke();
+    const nodes = [
+        {label:'NODE 1 — FRIDGE',   color:'#00e5a0', status:'ONLINE'},
+        {label:'NODE 2 — HANDWASH', color:'#ff9d00', status:'ONLINE'},
+        {label:'NODE 3 — PPE CAM',  color:'#4d9fff', status:'ONLINE'},
+        {label:'THINGSPEAK API',    color:'#fbbf24', status:'CONNECTED'},
+    ];
+    nodes.forEach((n, i) => {
+        const nx = 20 + i*250;
+        ctx2d.font = '10px "Share Tech Mono", monospace';
+        ctx2d.fillStyle = n.color; ctx2d.textAlign='left';
+        ctx2d.fillText('● '+n.label, nx, footY+6);
+        ctx2d.fillStyle = '#334155';
+        ctx2d.fillText(n.status, nx+4, footY+18);
+    });
+
+    screenTex.needsUpdate = true;
+}
+
+// initial draw
+drawScreen(0);
+
+// update data every second
+let lastDataUpdate = 0;
+
+// ═══════════════════════════════════════════════════════
+// DATA FLOW LINES — ESP32s to Cloud
+// ═══════════════════════════════════════════════════════
+const flowGroup = new THREE.Group(); scene.add(flowGroup);
+
+function makeFlowPath(from, to, color) {
+    const pts=[];
+    for(let i=0;i<=30;i++){
+        const t=i/30;
+        pts.push(new THREE.Vector3(
+            from[0]+(to[0]-from[0])*t,
+            from[1]+(to[1]-from[1])*t + Math.sin(t*Math.PI)*3,
+            from[2]+(to[2]-from[2])*t
+        ));
+    }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const tube = new THREE.Mesh(
+        new THREE.TubeGeometry(curve,30,0.03,6,false),
+        new THREE.MeshPhongMaterial({color,transparent:true,opacity:0.3,emissive:color,emissiveIntensity:0.15})
+    );
+    flowGroup.add(tube);
+
+    // Animated packet
+    const pkt = sphere(0.12,color,true);
+    pkt.userData = {curve, t:Math.random(), speed: 0.003+Math.random()*0.002};
+    flowGroup.add(pkt);
+    flowObjects.push(pkt);
+    return tube;
+}
+
+// Fridge ESP32 → Cloud
+makeFlowPath([-10+2.25, -0.5-1.8+0.1, -9+1.2], [17, 3.5, -10], 0x00e5a0);
+// Sink ESP32 → Cloud
+makeFlowPath([2+1.8, -0.5+0.75+0.1, 3-1.2], [17, 3.5, -10], 0xff9d00);
+// Camera → Cloud
+makeFlowPath([-4, 5.5-0.3, 6+0.45], [17, 3.5, -10], 0x4d9fff);
+
+// WiFi signal labels
+const wl1=label('ThingSpeak',0x00e5a070,0.65); wl1.position.set(-2,6,0); scene.add(wl1);
+const wl2=label('ThingSpeak',0xff9d0070,0.65); wl2.position.set(6,5,0); scene.add(wl2);
+const wl3=label('ThingSpeak',0x4d9fff70,0.65); wl3.position.set(3,7,2); scene.add(wl3);
+
+// ═══════════════════════════════════════════════════════
+// CAMERA CONTROLS
+// ═══════════════════════════════════════════════════════
+let isDragging=false, prevMouse={x:0,y:0};
+let autoRotate=false, sensorsVisible=true, flowVisible=true, xrayOn=false;
+let theta=0.3, phi=0.42, radius=30;
+const target = new THREE.Vector3(0,1,0);
+let targetView=null;
+
+function updateCamera(){
+    camera.position.x = target.x + radius*Math.sin(phi)*Math.sin(theta);
+    camera.position.y = target.y + radius*Math.cos(phi);
+    camera.position.z = target.z + radius*Math.sin(phi)*Math.cos(theta);
+    camera.lookAt(target);
+}
+updateCamera();
+
+const views={
+    overview:{theta:0.4,phi:0.45,r:30,tx:0,ty:1,tz:0},
+    fridge:  {theta:-0.6,phi:0.5,r:12,tx:-10,ty:1,tz:-9},
+    handwash:{theta:0.4,phi:0.5,r:12,tx:2,ty:1,tz:3},
+    camera:  {theta:0.2,phi:0.6,r:12,tx:-4,ty:3,tz:7},
+    top:     {theta:0.0,phi:0.05,r:35,tx:0,ty:1,tz:0}
+};
+
+function setView(n){targetView={...views[n]};}
+function lerpCam(){
+    if(!targetView)return;
+    const s=0.06;
+    theta+=(targetView.theta-theta)*s; phi+=(targetView.phi-phi)*s;
+    radius+=(targetView.r-radius)*s;
+    target.x+=(targetView.tx-target.x)*s; target.y+=(targetView.ty-target.y)*s; target.z+=(targetView.tz-target.z)*s;
+    if(Math.abs(targetView.r-radius)<0.05)targetView=null;
+    updateCamera();
+}
+
+window.addEventListener('mousedown',e=>{
+    if(e.target.closest('#sidepanel,#controls,#legend,#dataflow,#topbar,#hint,#alert-badge'))return;
+    isDragging=true; prevMouse={x:e.clientX,y:e.clientY}; document.body.style.cursor='grabbing';
+});
+window.addEventListener('mousemove',e=>{
+    if(!isDragging)return;
+    theta-=(e.clientX-prevMouse.x)*0.006; phi=Math.max(0.05,Math.min(Math.PI*0.45,phi+(e.clientY-prevMouse.y)*0.005));
+    prevMouse={x:e.clientX,y:e.clientY}; targetView=null; updateCamera();
+});
+window.addEventListener('mouseup',()=>{isDragging=false;document.body.style.cursor='default';});
+renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();radius=Math.max(5,Math.min(50,radius+e.deltaY*0.04));updateCamera();},{passive:false});
+let lastTD=0;
+window.addEventListener('touchstart',e=>{if(e.touches.length===1){isDragging=true;prevMouse={x:e.touches[0].clientX,y:e.touches[0].clientY};}else if(e.touches.length===2){lastTD=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);}},{passive:true});
+window.addEventListener('touchmove',e=>{if(e.touches.length===1&&isDragging){theta-=(e.touches[0].clientX-prevMouse.x)*0.006;phi=Math.max(0.05,Math.min(Math.PI*0.45,phi+(e.touches[0].clientY-prevMouse.y)*0.005));prevMouse={x:e.touches[0].clientX,y:e.touches[0].clientY};updateCamera();}else if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);radius=Math.max(5,Math.min(50,radius-(d-lastTD)*0.05));lastTD=d;updateCamera();}},{passive:true});
+window.addEventListener('touchend',()=>isDragging=false);
+
+function toggleRotate(){autoRotate=!autoRotate;document.getElementById('rotBtn').classList.toggle('active',autoRotate);}
+function toggleSensors(){
+    sensorsVisible=!sensorsVisible;
+    allSensorGroups.forEach(g=>g.visible=sensorsVisible);
+    document.getElementById('sensorBtn').classList.toggle('active',!sensorsVisible);
+}
+function toggleDataFlow(){
+    flowVisible=!flowVisible; flowGroup.visible=flowVisible;
+    document.getElementById('flowBtn').classList.toggle('active',!flowVisible);
+}
+function toggleXray(){
+    xrayOn=!xrayOn;
+    fridgeBody.material.transparent=xrayOn; fridgeBody.material.opacity=xrayOn?0.14:1.0;
+    fridgeInterior.visible=xrayOn;
+    document.getElementById('xrayBtn').classList.toggle('active',xrayOn);
+}
+
+// ── Alert helper ──
+function showAlert(id, duration) {
+    const el = document.getElementById(id);
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, duration);
+}
+
+// ═══════════════════════════════════════════════════════
+// ANIMATION LOOP
+// ═══════════════════════════════════════════════════════
+let clock=0;
+let scanY=0, scanDir=1;
+let alertTimer=0;
+
+function animate(){
+    requestAnimationFrame(animate);
+    clock+=0.016;
+    if(autoRotate){theta+=0.004;updateCamera();}
+    lerpCam();
+
+    // Animated flow packets
+    flowObjects.forEach(obj=>{
+        if(obj.userData&&obj.userData.curve){
+            obj.userData.t+=obj.userData.speed;
+            if(obj.userData.t>1)obj.userData.t=0;
+            obj.position.copy(obj.userData.curve.getPoint(obj.userData.t));
+            obj.material.emissiveIntensity=0.4+Math.sin(clock*6)*0.3;
+        }
+    });
+
+    // Blinking LEDs
+    scene.traverse(obj=>{
+        if(obj.userData&&obj.userData.isLed){
+            obj.material.emissiveIntensity=0.3+Math.sin(clock*2.5+obj.position.x)*0.3;
+        }
+    });
+
+    // Scan line on person
+    scanY+=0.02*scanDir;
+    if(scanY>1.3||scanY<-1.0)scanDir*=-1;
+    if(scanLine)scanLine.position.y=scanY;
+
+    // ── Alert simulation timers ──
+    alertTimer+=0.016;
+
+    // Handwash: fires every ~15s
+    if(alertTimer>15){
+        alertTimer=0;
+        showAlert('alert-wash', 4000);
+        if(alertLed)alertLed.material.emissiveIntensity=1.5;
+        setTimeout(()=>{if(alertLed)alertLed.material.emissiveIntensity=0.4;},4000);
+    }
+
+    // Fridge temp: fires every ~22s (offset)
+    if(Math.floor((clock-8)/22)!==Math.floor((clock-8-0.016)/22) && clock>8){
+        // Simulate temp reading outside 0-7°C range
+        const tempVal = (Math.random()<0.5) ? (-1 + Math.random()*1.5).toFixed(1) : (7.5 + Math.random()*3).toFixed(1);
+        document.getElementById('alert-temp').textContent =
+            `🌡 FRIDGE ALERT — Temp ${tempVal}°C (safe: 0–7°C)!`;
+        showAlert('alert-temp', 5000);
+        if(dht11 && dht11.material){ dht11.material.emissiveIntensity=2.0; setTimeout(()=>{dht11.material.emissiveIntensity=0.4;},5000); }
+    }
+
+    // PPE: fires every ~30s (offset)
+    const ppeItems = ['mask','gloves','apron'];
+    if(Math.floor((clock-16)/30)!==Math.floor((clock-16-0.016)/30) && clock>16){
+        const missing = ppeItems[Math.floor(Math.random()*ppeItems.length)];
+        document.getElementById('alert-ppe').textContent =
+            `🎭 PPE VIOLATION — ${missing.toUpperCase()} not detected!`;
+        showAlert('alert-ppe', 5000);
+    }
+
+    // ── ThingSpeak TV screen — update data every second ──
+    if(clock - lastDataUpdate > 1.0) {
+        lastDataUpdate = clock;
+        Object.keys(sensorData).forEach(nudge);
+    }
+    drawScreen(clock);
+
+    if(sensorsVisible){
+        [dht11,mq135Dome,mq136Dome,mq137Dome].forEach((s,i)=>{
+            if(s&&s.material){s.material.emissiveIntensity=0.25+Math.sin(clock*1.8+i*1.2)*0.2;}
+        });
+        if(pirDome)pirDome.material.opacity=0.5+Math.sin(clock*2)*0.25;
+    }
+
+    // FOV cone flicker for PPE cam
+    if(coneMat)coneMat.opacity=0.04+Math.sin(clock*3)*0.015;
+
+    renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+});
+</script>
+</body>
+</html>
